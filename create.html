@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Project - PaasDemo</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <button class="btn secondary-btn" onclick="window.location.href='index.html'">&larr; Back to
+                Dashboard</button>
+            <h1>Create New Project</h1>
+        </header>
+
+        <main>
+            <div class="form-card">
+                <form id="create-project-form">
+                    <div class="form-group">
+                        <label for="name">Project Name</label>
+                        <input type="text" id="name" name="name" placeholder="e.g., My Awesome App" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="repositoryUrl">Repository URL</label>
+                        <input type="url" id="repositoryUrl" name="repositoryUrl"
+                            placeholder="https://github.com/user/repo" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subdomain">Subdomain</label>
+                        <div class="input-group">
+                            <input type="text" id="subdomain" name="subdomain" placeholder="myapp" required>
+                            <span class="suffix">.paasdemo.com</span>
+                        </div>
+                    </div>
+
+                    <!-- Simple Env Var Input for MVP -->
+                    <div class="form-group">
+                        <label for="env-vars">Environment Variables (JSON)</label>
+                        <textarea id="env-vars" name="env-vars" rows="4"
+                            placeholder='{"KEY": "VALUE", "DB_HOST": "localhost"}'></textarea>
+                        <small>Enter valid JSON format.</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary-btn">Create Project</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('create-project-form').addEventListener('submit', handleCreateProject);
+    </script>
+</body>
+
+</html>

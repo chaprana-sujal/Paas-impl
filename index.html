@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaasDemo Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>PaasDemo Dashboard</h1>
+            <button id="create-project-btn" class="btn primary-btn" onclick="window.location.href='create.html'">+ New Project</button>
+        </header>
+
+        <main>
+            <section class="projects-section">
+                <h2>Your Projects</h2>
+                <div id="projects-list" class="projects-grid">
+                    <!-- Projects will be loaded here dynamically -->
+                    <div class="loading-spinner">Loading projects...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Load projects on page load
+        document.addEventListener('DOMContentLoaded', loadProjects);
+    </script>
+</body>
+</html>
