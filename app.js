@@ -47,7 +47,7 @@ async function loadProjects() {
                 </div>
                 <div class="project-meta">
                     <p>🌐 <a href="http://${project.subdomain}.localhost" target="_blank">${project.subdomain}.localhost</a></p>
-                    <p>📦 ${project.repositoryUrl || project.repourl}</p>
+                    <p>📦 ${project.repositoryUrl || 'N/A'}</p>
                     <p class="deployment-info">${latestDeployment ? 'Last update: ' + new Date(latestDeployment.updatedAt).toLocaleTimeString() : ''}</p>
                 </div>
                 <div class="project-actions">
@@ -147,6 +147,72 @@ async function deployProject(projectId) {
     }
 }
 
-function viewLogs(projectId) {
-    alert(`To view logs, please check the Docker container output for now. (Project ID: ${projectId})`);
+async function viewLogs(projectId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/deployments`);
+        if (!response.ok) throw new Error('Failed to fetch deployments');
+
+        const deployments = await response.json();
+        const projectDeployments = deployments
+            .filter(d => d.project.id === projectId)
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        const latest = projectDeployments[0];
+        if (!latest) {
+            alert('No deployments found for this project.');
+            return;
+        }
+
+        const logMessage = latest.logs || 'No logs available yet. The deployment may still be in progress.';
+        showLogModal(latest.id, latest.status, logMessage);
+
+    } catch (error) {
+        console.error('Error fetching logs:', error);
+        alert('Failed to fetch logs');
+    }
+}
+
+function showLogModal(deploymentId, status, logs) {
+    // Remove existing modal if any
+    const existing = document.getElementById('log-modal-overlay');
+    if (existing) existing.remove();
+
+    const statusColor = getStatusColor(status);
+
+    const overlay = document.createElement('div');
+    overlay.id = 'log-modal-overlay';
+    overlay.style.cssText = `
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+        display: flex; justify-content: center; align-items: center;
+        z-index: 1000;
+    `;
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        background: #1e1e2e; border: 1px solid #333; border-radius: 12px;
+        width: 90%; max-width: 700px; max-height: 80vh;
+        display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    `;
+
+    modal.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #333;">
+            <div>
+                <h3 style="margin:0; color:#fff;">Deployment #${deploymentId}</h3>
+                <span style="font-size:12px; color:${statusColor}; font-weight:600;">${status}</span>
+            </div>
+            <button onclick="this.closest('#log-modal-overlay').remove()" style="
+                background:none; border:none; color:#888; font-size:24px; cursor:pointer;
+            ">&times;</button>
+        </div>
+        <pre style="
+            padding: 16px 20px; margin: 0; overflow: auto; flex: 1;
+            font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px;
+            color: #cdd6f4; line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+        ">${logs.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
 }
